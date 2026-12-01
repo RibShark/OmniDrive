@@ -51,12 +51,15 @@ Key:
 | --- | --- | --- | --- |
 | HL-DT-ST_BD-RE_BU40N_1.00.bin | `E3C1A315` | `EDB28FCD7A239281ACE26A468D382A9C` | `9C48677B155154D24A3B95A32B4A29CA02FF40B3` |
 | ASUS_BW-16D1HT_3.02.bin | `84000B21` | `97F0EEABD0B675B4363B2C4749226016` | `F8DF5B579F25DA8D4E5AA5EF79F3005DAC5EB8C7` |
+| ASUS_BW-16D1HT_1.01.bin | `17D3FDAF` | `43CF46D9B5F0DFB50CD3CAF8374166BE` | `7D7D262A4B90E5D5A735DFF8366179257DD8593F` |
 | ASUS_BW-12B1LT_1.03.bin | `4AABA654` | `87912688C87B1A072899E8B71824A838` | `90D238910B968E4D17B5B81A7084F2BB2ED2FDFF` |
 
 2. Create a `build` folder and run `cmake -G Ninja ..` from the build folder.
 3. Run `ninja`. The patched firmware files should be output in the `patched_firmware` folder.
 
 ## Flashing
-Currently the recommended method to flash the drives is to use `sdftool` which comes as part of [MakeMKV](https://makemkv.com/). The BU40N firmware should work with all slim drives and the BW-16D1HT firmware should work with all desktop drives.
+Currently the recommended method to flash the drives is to use `sdftool` which comes as part of [MakeMKV](https://makemkv.com/). The BU40N firmware should work with all slim drives and the BW-16D1HT 3.02 firmware should work with desktop MT1959 drives.
+
+The BW-16D1HT 1.01 profile is experimental and targets MT1939 (JB7). Installation and raw disc reads on this profile have not been verified on hardware.
 
 [Redumper](https://github.com/superg/redumper) has initial support for flashing, but cannot cross-flash drives yet.

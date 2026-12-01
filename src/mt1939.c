@@ -4,7 +4,7 @@
  * directly wherever MT1939 has the same native mechanism as MT1959. This file
  * only provides what differs: shared-ABI functions without a native MT1939
  * equivalent, and hooks for native code that MT1959 does not have. All fixed
- * addresses are labels in asm/ASUS_BW-12B1LT_1.03.asm. No data or RAM is
+ * addresses are labels in the drive's ASM profile. No data or RAM is
  * allocated; like main.c, a raw read is marked in the CDB itself.
  */
 #include "defs.h"
@@ -34,6 +34,9 @@ extern void MtNativeReadPrepare(void);
 extern void MtNativeReadAccount(void);
 extern DWORD MtNativeDVDCharacteristics(DWORD pfi);
 extern void MtNativeDVDReadCapacity(void);
+#ifdef OMNIDRIVE_JB7
+extern DWORD Jb7DVDReadCheckLayer(DWORD discType);
+#endif
 
 static DWORD be32(const BYTE *p) {
     return ((DWORD)p[0] << 24) | ((DWORD)p[1] << 16) |
@@ -42,9 +45,15 @@ static DWORD be32(const BYTE *p) {
 
 /* MT1939 has no sense function; the native REQUEST SENSE reads these bytes. */
 void ReturnSense(int key, int code, int qualifier) {
+#ifdef OMNIDRIVE_JB7
+    MtSense[2] = key;
+    MtSense[1] = code;
+    MtSense[0] = qualifier;
+#else
     MtSense[0] = key;
     MtSense[1] = code;
     MtSense[2] = qualifier;
+#endif
 }
 
 /* main.c's spoofed READ(12) with the raw bit (DVD/BD raw reads). */
@@ -93,7 +102,11 @@ void ReadDVDRAMData(DWORD fua) {
 DWORD DVDCheckLayer(DWORD discType) {
     if (cdb[1] & 4)
         startAddress = dvd_psn(be32(cdb + 2));
+#ifdef OMNIDRIVE_JB7
+    return Jb7DVDReadCheckLayer(discType);
+#else
     return MtNativeDVDCheckLayer(discType);
+#endif
 }
 
 /* EnableXGD retries keep their requested PSN across native reader work.
@@ -110,10 +123,15 @@ DWORD ReadDiscData(DWORD discArea, BYTE sectorCount) {
         check = MtNativeDVDCheckLayer(2);
         discArea = 0;
     }
+#ifndef OMNIDRIVE_JB7
     DWORD linear = startAddress;
     BYTE layer = seekLayer;
+#else
+    (void)check;
+#endif
     DWORD result = MtNativeReadDiscData(discArea, sectorCount);
-    /* shortcut: temporary XGD trace in the unused tail of EnableXGD's 0x6800 sector, remove once XGD reads work */
+#ifndef OMNIDRIVE_JB7
+    /* Keep the trace in the XGD candidate tested on the BW-12B1LT. */
     if (xgd) {
         volatile DWORD *trace = (volatile DWORD *)(memoryStart + discStructOffset + 0x6fb0);
         if (address == 0xfd0210 || trace[0] != 0x58474454)
@@ -127,6 +145,7 @@ DWORD ReadDiscData(DWORD discArea, BYTE sectorCount) {
             trace[1] = n + 1;
         }
     }
+#endif
     startAddress = address;
     return result;
 }
