@@ -140,3 +140,9 @@ CommandTableCustom:
 
 .org SetBDCharacteristicsHookAddr
     bl SetBDCharacteristicsHook
+
+; Skip the HRL check in the SEND KEY (A3h) handler so a valid host certificate
+; is accepted even when it has been revoked
+.org AACSSkipHRLPatchAddr0
+    mov r0,#0x00
+    bx lr
