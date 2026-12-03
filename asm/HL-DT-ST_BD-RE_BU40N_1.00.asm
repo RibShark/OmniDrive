@@ -72,6 +72,8 @@
 .definedatalabel BDIdentifierPatchAddr3,0x0E0E56 // nop
 .definedatalabel BDIdentifierPatchAddr4,0x0E0E90 // nop
 .definedatalabel CDLeadOutPatchAddr0,0x12EB5C
+.definedatalabel AACSSkipHRLPatchAddr0,0x13637A // nop
+.definedatalabel AACSSkipHRLPatchAddr1,0x1363AC // nop
 .definedataLabel DVDLeadOutPatchAddr0,0x13EC63
 .definedatalabel DVDLeadOutPatchAddr1,0x13ECA2
 .definedatalabel DVDLeadOutPatchAddr2,0x13ECB8
@@ -98,6 +100,10 @@
 
 ; offsets
 TocOffsetValue equ 0x8D70
+
+; BU40N specific patches
+.org AACSSkipHRLPatchAddr1
+    nop
 
 .include "main.asm"
 .Close
