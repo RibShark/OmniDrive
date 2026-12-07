@@ -99,5 +99,8 @@
 ; offsets
 TocOffsetValue equ 0x8D80
 
+; r4 holds the CDB pointer at ReadSpeedPatchAddr (checked in the disassembly)
+ReadSpeedPatchReloadsOpcode equ 1
+
 .include "main.asm"
 .Close

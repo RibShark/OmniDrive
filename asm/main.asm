@@ -17,9 +17,20 @@ CommandTableCustom:
 .importobj "../build/libOmniDrive.a"
 .endregion
 
+; The stock code here loads the command opcode into r0 and compares it with
+; READ(10)/READ(12)/READ CD. The code after ReadCommandTrueAddr compares r0
+; with 0x28 and 0xA8 again to pick the transfer-length field (0x18B1E on the
+; BW-16D1HT 3.02), so r0 must still hold the opcode there. IsReadCommand
+; returns 0/1 in r0, so reload the opcode from the CDB (r4 = cdb, set up by
+; the stock code and preserved across the call). ldrb does not change the
+; flags set by cmp. Only enabled where r4 has been checked to hold the CDB
+; pointer (ReadSpeedPatchReloadsOpcode, set in the per-firmware .asm).
 .org ReadSpeedPatchAddr
     bl IsReadCommand
     cmp R0,#1
+.if ReadSpeedPatchReloadsOpcode
+    ldrb R0,[R4]
+.endif
     bne ReadCommandFalseAddr
     b ReadCommandTrueAddr
 
