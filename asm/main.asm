@@ -141,6 +141,10 @@ CommandTableCustom:
 .org SetBDCharacteristicsHookAddr
     bl SetBDCharacteristicsHook
 
+; Allow non-BEC certificates to work on BEE discs in the SEND KEY (A3h) handler
+.org AACSSkipBECPatchAddr0
+    nop
+
 ; Skip the HRL check in the SEND KEY (A3h) handler so a valid host certificate
 ; is accepted even when it has been revoked
 .org AACSSkipHRLPatchAddr0
