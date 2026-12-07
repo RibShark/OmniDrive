@@ -146,3 +146,7 @@ CommandTableCustom:
 .org AACSSkipHRLPatchAddr0
     mov r0,#0x00
     bx lr
+
+; Allow non-BEC certificates to work in the SEND KEY (A3h) handler
+.org AACSSkipBECPatchAddr0
+    nop
