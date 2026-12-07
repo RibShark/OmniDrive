@@ -6,6 +6,20 @@ void WriteDiscStructMemByte(DWORD offset, BYTE value) {
     *(BYTE*)offset_ = value;
 }
 
+/*
+ * Select which sector fields the disc controller returns.
+ *
+ * Every stock firmware write to DISC_SECTOR_REGISTER (0x04050064; 16 sites in
+ * the BW-16D1HT 3.02, e.g. the READ CD handler at 0x131CCC) replaces only the
+ * low byte and keeps bits 8-31: reg = fields | (reg & 0xFFFFFF00). A plain
+ * assignment clears bits 8-31, and the stock code never sets them again, so
+ * the change would last until power-off. Keep the upper bits as the stock
+ * code does.
+ */
+static void SetSectorFields(BYTE fields) {
+    DISC_SECTOR_REGISTER = (DISC_SECTOR_REGISTER & 0xFFFFFF00) | fields;
+}
+
 BYTE IsReadCommand() {
     return (cdb[0] == 0x28 || cdb[0] == 0xA8 || cdb[0] == 0xB9 || cdb[0] == 0xBE || cdb[0] == 0xC0);
 }
@@ -183,7 +197,7 @@ void ReadBDRaw() {
         }
     }
 
-    DISC_SECTOR_REGISTER = 0xF8; // return full sector
+    SetSectorFields(0xF8); // return full sector
 
     ReadBDData(cdb[1] & 0x08);
 }
@@ -217,7 +231,7 @@ void ReadDVDRaw() {
 
     DVDCheckLayer(2);
 
-    DISC_SECTOR_REGISTER = 0x98; // return full sector
+    SetSectorFields(0x98); // return full sector
 
     if (DiscIsDVDRAM())
         ReadDVDRAMData(cdb[1] & 0x08);
@@ -263,7 +277,7 @@ void ReadCDRaw() {
      */
     forceUnitAccess = (cdb[1] & 0x08) ? 0xFF : 0x00;
 
-    DISC_SECTOR_REGISTER = 0x10; // user data, required for reading as raw
+    SetSectorFields(0x10); // user data, required for reading as raw
 
     BYTE subChannels = cdb[10] & 0b11;
     if (subChannels == 0x02)
