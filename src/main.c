@@ -241,8 +241,27 @@ void ReadCDRaw() {
     else
         startAddress = MSFtoLBA(startAddress);
 
-    if (cdb[1] & 0x08)
-        forceUnitAccess = 0xFF;
+    /*
+     * Force Unit Access.
+     *
+     * The byte called forceUnitAccess (0x01FFBDCD on the BW-16D1HT 3.02) is
+     * not a FUA flag in the stock firmware. The data-read setup (0x0C7BDC)
+     * stores 1 there when the range check marked the request as track type 3,
+     * otherwise 0. The buffer-hit checks (0x1456F8 and 0x14581A; the latter is
+     * called from ReadCDDA) recompute that value for each new request and only
+     * serve it from the read-ahead buffer when it matches the stored byte.
+     *
+     * 0xFF never matches, so this command misses the buffer and goes back to
+     * the disc, which is the FUA behaviour wanted here. But the audio read
+     * path never rewrites the byte, so the old code left it at 0xFF for every
+     * later audio read: each READ CD (0xBE) or non-FUA READ DISC RAW then
+     * missed the buffer and re-seeked, until a data read or a power cycle
+     * reset it (issue #72).
+     *
+     * Write the byte on every call: 0xFF for FUA, 0 (the value an audio read
+     * expects) otherwise.
+     */
+    forceUnitAccess = (cdb[1] & 0x08) ? 0xFF : 0x00;
 
     DISC_SECTOR_REGISTER = 0x10; // user data, required for reading as raw
 
