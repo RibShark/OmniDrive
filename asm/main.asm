@@ -150,3 +150,7 @@ CommandTableCustom:
 ; Allow non-BEC certificates to work in the SEND KEY (A3h) handler
 .org AACSSkipBECPatchAddr0
     nop
+
+; Skip the auth check in the READ STRUCTURE (ADh) handler when getting VID
+.org AACSSkipHostCertPatchAddr0
+    nop
