@@ -149,3 +149,7 @@ CommandTableCustom:
 ; is accepted even when it has been revoked
 .org AACSSkipHRLPatchAddr0
     nop
+
+; Skip the auth check in the READ STRUCTURE (ADh) handler when getting VID
+.org AACSSkipHostCertPatchAddr0
+    nop
