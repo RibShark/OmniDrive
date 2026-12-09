@@ -140,3 +140,17 @@ CommandTableCustom:
 
 .org SetBDCharacteristicsHookAddr
     bl SetBDCharacteristicsHook
+
+; Skip the HRL check in the SEND KEY (A3h) handler so a valid host certificate
+; is accepted even when it has been revoked
+.org AACSSkipHRLPatchAddr0
+    mov r0,#0x00
+    bx lr
+
+; Allow non-BEC certificates to work on BEE discs in the SEND KEY (A3h) handler
+.org AACSSkipBECPatchAddr0
+    nop
+
+; Skip the auth check in the READ STRUCTURE (ADh) handler when getting VID
+.org AACSSkipHostCertPatchAddr0
+    nop

@@ -72,6 +72,9 @@
 .definedatalabel BDIdentifierPatchAddr3,0x0E0522 // nop
 .definedatalabel BDIdentifierPatchAddr4,0x0E055E // nop
 .definedatalabel CDLeadOutPatchAddr0,0x131D28
+.definedatalabel AACSSkipHRLPatchAddr0,0x1386DA
+.definedatalabel AACSSkipBECPatchAddr0,0x138F58 // nop
+.definedatalabel AACSSkipHostCertPatchAddr0,0x139242 // nop
 .definedataLabel DVDLeadOutPatchAddr0,0x1418EF
 .definedatalabel DVDLeadOutPatchAddr1,0x14192E
 .definedatalabel DVDLeadOutPatchAddr2,0x141944
