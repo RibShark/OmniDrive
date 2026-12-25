@@ -14,6 +14,21 @@ CommandTableCustom:
     .d16 0x00
     .d32 0x00
 
+.arm ; otherwise values are offset by 1
+    ReadDVDFieldPtr:
+        .d32 ReadDVDFieldPtrAddr
+    ReadDVDFieldPtrValue:
+        .d32 ReadDVDField+1
+    DVDStartReadReturnAddr:
+        .d32 DVDStartReadReturn
+    DVDEndReadReturnAddr:
+        .d32 DVDEndReadReturn
+    DiscIdPtr:
+        .d32 DiscIdAddr
+    DiscIdHasFocus:
+        .d32 DiscIdHasFocusValue
+.thumb
+
 .importobj "../build/libOmniDrive.a"
 .endregion
 
@@ -122,6 +137,16 @@ CommandTableCustom:
 
 .org ReadDVDTOCHookAddr
     bl ReadDVDTOCHook
+
+; SACD support
+.org DVDMountHookAddr
+    bl DVDMountHook
+
+.org LoadDiscHookAddr
+    bl LoadDiscHook
+
+.org DecideDiscTypeHookAddr
+    bl DecideDiscTypeHook
 
 .org DVDEDCHookAddr
     bl SetErrorModeHook

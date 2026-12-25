@@ -49,8 +49,24 @@ extern DWORD ReadFromDVDSector(DWORD block, DWORD frame, DWORD offset);
 extern DWORD DVDMinusReadCheck();
 extern void CopySectorToDiscStructMem(DWORD dest, WORD sectorNum);
 
+extern DWORD DVDMount(DWORD a, DWORD b, DWORD c, DWORD d);
+extern DWORD ReadDVDField(DWORD sector, DWORD offset, DWORD mode);
+extern DWORD LoadDisc();
+extern void DecideDiscType();
+
+extern void WriteDiscStructMemByte(DWORD offset, BYTE value);
+extern void SacdHookFieldRead(void);
+extern void SacdUnhookFieldRead(void);
+extern void SacdFixPFI(DWORD tocResult);
+
 extern DWORD TocOffset;
 extern BYTE* DVDCharacteristicsPatchPtr;
 extern BYTE* DVDTOCReadPatchPtr;
+extern volatile DWORD* ReadDVDFieldPtr;
+extern DWORD ReadDVDFieldPtrValue;
+extern DWORD DVDStartReadReturnAddr;
+extern DWORD DVDEndReadReturnAddr;
+extern volatile BYTE* DiscIdPtr;
+extern DWORD DiscIdHasFocus;
 
 #endif

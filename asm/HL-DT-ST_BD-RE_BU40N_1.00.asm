@@ -23,6 +23,7 @@
 .definedatalabel forceUnitAccess,0x01FFBE0D
 .definedatalabel seekLayer,0x01FFBE1D
 .definedatalabel isDiscPTP,0x01FFBE23
+.definedatalabel DiscIdAddr,0x01FFC14E // measurements used by DecideDiscType
 .definedatalabel memoryStart,0x02000C78 // 0x1C08000
 .definedatalabel discStructOffset,0x02000C7C // 0x327C80
 .definedatalabel lastSector,0x02000CA0
@@ -37,12 +38,16 @@
 ; Functions
 .definethumblabel ChangeDiscRWMode,0x043CB0
 .definethumblabel SetErrorMode,0x044A08
+.definethumblabel LoadDisc,0x09E886 // spin-up and identification, up to 4 tries
+.definethumblabel DVDMount,0x09F262
 .definethumblabel ReadDiscStructMemDWORD,0x0A210C
+.definethumblabel ReadDVDField,0x0A2304 // DWORD of a control data sector
 .definethumblabel ReturnSense,0x0A2D6A
 .definethumblabel BDReadCmd,0x0AE90C
 .definethumblabel ReadDiscData,0x0BF872
 .definethumblabel ReadCDDA,0x0C903E
 .definethumblabel MSFtoLBA,0x0C9FAA
+.definethumblabel DecideDiscType,0x0FF12C // DVD or CD, from the measurements
 .definethumblabel DVDReadCmd,0x11798C
 .definethumblabel DVDCheckLayer,0x13EC1C
 .definethumblabel ReadBDData,0x13F7F8
@@ -57,7 +62,10 @@
 
 ; Compressed Functions
 .definedatalabel DVDCharacteristicsPatchAddr,0x01F9A802
+.definedatalabel DVDStartReadReturn,0x01F9AA0E // reads of the data area start and end in ReadDVDTOC
+.definedatalabel DVDEndReadReturn,0x01F9AA62
 .definedatalabel DVDTOCReadPatchAddr,0x01F9B008
+.definedatalabel ReadDVDFieldPtrAddr,0x01FE8B60 // pointer used by the compressed code to call ReadDVDField
 
 ; Inline patches
 .definedatalabel ReadSpeedPatchAddr,0x01BB06
@@ -66,11 +74,14 @@
 .definedatalabel CDDataSpeedPatchAddr,0x01F348
 .definedatalabel SetBDCharacteristicsHookAddr,0x09E9BC
 .definedatalabel ReadDVDTOCHookAddr,0x09F316
+.definedatalabel LoadDiscHookAddr,0x0A00AA
+.definedatalabel DVDMountHookAddr,0x0A00EE
 .definedatalabel ScrambleHookAddr,0x0A1D48
 .definedatalabel BDIdentifierPatchAddr1,0x0E0D70 // nop
 .definedatalabel BDIdentifierPatchAddr2,0x0E0D77 // branch
 .definedatalabel BDIdentifierPatchAddr3,0x0E0E56 // nop
 .definedatalabel BDIdentifierPatchAddr4,0x0E0E90 // nop
+.definedatalabel DecideDiscTypeHookAddr,0x0FFA54
 .definedatalabel CDLeadOutPatchAddr0,0x12EB5C
 .definedataLabel DVDLeadOutPatchAddr0,0x13EC63
 .definedatalabel DVDLeadOutPatchAddr1,0x13ECA2
@@ -98,6 +109,9 @@
 
 ; offsets
 TocOffsetValue equ 0x8D70
+
+; 1 if the measurements contain the focus position of the DVD laser
+DiscIdHasFocusValue equ 0
 
 .include "main.asm"
 .Close

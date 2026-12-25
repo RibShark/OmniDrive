@@ -11,6 +11,7 @@ set(CMAKE_C_STANDARD 11)
 
 add_library(OmniDrive STATIC
         src/main.c
+        src/sacd.c
 )
 
 file(GLOB firmware_list LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/firmware/*.bin")
