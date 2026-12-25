@@ -116,7 +116,11 @@ DWORD ReadDVDTOCHook(DWORD unk) {
     *DVDCharacteristicsPatchPtr = 0x19;
     *DVDTOCReadPatchPtr = 0x01;
 
+    // SACD support, see sacd.c
+    SacdHookFieldRead();
     DWORD ret = ReadDVDTOC(unk);
+    SacdUnhookFieldRead();
+    SacdFixPFI(ret);
 
     if ((DiscIsMultiLayer()) && !isDiscPTP)
         EnableXGD();
